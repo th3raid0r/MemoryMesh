@@ -1,6 +1,5 @@
 # MemoryMesh
-[![Release](https://img.shields.io/badge/Release-v0.2.8-blue.svg)](./CHANGELOG.md)
-[![smithery badge](https://smithery.ai/badge/memorymesh)](https://smithery.ai/server/memorymesh)
+[![Release](https://img.shields.io/badge/Release-v0.3.0-blue.svg)](./CHANGELOG.md)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC.svg?logo=typescript&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 ![GitHub Stars](https://img.shields.io/github/stars/CheMiguel23/MemoryMesh.svg?style=social)
@@ -11,7 +10,12 @@ MemoryMesh is a knowledge graph server designed for AI models, with a focus on t
 
 <a href="https://glama.ai/mcp/servers/kf6n6221pd"><img width="380" height="200" src="https://glama.ai/mcp/servers/kf6n6221pd/badge" alt="MemoryMesh MCP server" /></a>
 
+[![MseeP.ai Security Assessment](https://mseep.net/pr/chemiguel23-memorymesh-badge.png)](https://mseep.ai/app/chemiguel23-memorymesh)
+
 ## IMPORTANT
+
+**v0.3.0 Update:** The MCP SDK has been updated from v1.0.4 to v1.25.2 to comply with the current [Model Context Protocol specification (2025-11-25)](https://modelcontextprotocol.io/specification/2025-11-25). This is a major update that brings compatibility with the latest MCP clients including Claude Desktop, ChatGPT, Cursor, Gemini, and VS Code. After updating, run `npm install` to fetch the new dependencies.
+
 Since `v0.2.7` the default location of schemas was changed to `dist/data/schemas`.
 This location is not expected to change in the future, but if you are updating from a previous version, make sure to move your schema files to the new location.
 
@@ -223,14 +227,6 @@ Experiment with different prompts to find what works best for your use case!
 
 ## Installation
 
-### Installing via Smithery
-
-To install MemoryMesh for Claude Desktop automatically via [Smithery](https://smithery.ai/server/memorymesh):
-
-```bash
-npx -y @smithery/cli install memorymesh --client claude
-```
-
 ### Prerequisites
 
 *   **Node.js:** Version 18 or higher. You can download it from [nodejs.org](https://nodejs.org/).
@@ -331,6 +327,34 @@ You can override default settings using in `/config/config.ts`
 ## Limitations
 
 1. **Node Deletion:** The AI may be hesitant to delete nodes from the knowledge graph. Encourage it through prompts if needed.
+
+2. **Conflicting Knowledge:** MemoryMesh currently uses a "last write wins" approach for handling data. If conflicting information is provided about the same entity, the most recent update will overwrite previous values. Here are strategies for managing conflicting information:
+
+   **Current Approaches:**
+   - **Use metadata to track sources:** Add metadata entries like `"Source: Character testimony"` or `"Source: Official records"` to track where information came from.
+   - **Use temporal metadata:** Include timestamps or narrative time markers (e.g., `"As of Chapter 3"`) in metadata to track when information was valid.
+   - **Create separate nodes for perspectives:** For subjective or disputed information, create separate nodes representing different viewpoints (e.g., `rumor_about_villain` vs `truth_about_villain`).
+   - **Use edge weights:** Leverage the optional `weight` property on edges (0-1 range) to indicate confidence or reliability of relationships.
+
+   **Example - Tracking uncertain information:**
+   ```json
+   {
+     "name": "VillainOrigin_Rumor",
+     "nodeType": "information",
+     "metadata": [
+       "Source: Tavern gossip",
+       "Reliability: Low",
+       "Claims: Villain came from the northern mountains"
+     ]
+   }
+   ```
+
+   **Future Considerations:**
+   For applications requiring sophisticated conflict resolution, consider implementing a custom layer that:
+   - Maintains version history of node changes
+   - Tracks provenance (source) of each piece of information
+   - Implements confidence scores for assertions
+   - Supports temporal validity periods for facts
 
 ## Contribution
 
